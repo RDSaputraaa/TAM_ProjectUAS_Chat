@@ -1,17 +1,27 @@
 package com.exhale.chat_start.data.repository
 
-class AuthRepository {
+import android.content.Context
+import android.content.SharedPreferences
+
+class AuthRepository(context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+
     fun login(email: String, pass: String): Boolean {
-        return email.isNotEmpty() && pass.length >= 6
+        val storedPass = prefs.getString(email, null)
+        return storedPass != null && storedPass == pass
     }
 
     fun register(email: String, pass: String): Boolean {
-        return email.contains("@") && pass.length >= 6
+        if (prefs.contains(email)) return false
+        prefs.edit().putString(email, pass).apply()
+        return true
     }
 
-    fun logout() {}
+    fun logout() {
+        // Logika logout lokal jika diperlukan
+    }
 
-    fun getCurrentUserEmail(): String? = "User"
+    fun getCurrentUserEmail(): String? = null
     
     fun isUserLoggedIn(): Boolean = false
 }

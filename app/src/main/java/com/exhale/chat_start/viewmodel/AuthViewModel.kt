@@ -1,13 +1,14 @@
 package com.exhale.chat_start.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.exhale.chat_start.data.repository.AuthRepository
 
-class AuthViewModel : ViewModel() {
-    private val repository = AuthRepository()
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = AuthRepository(application)
 
     private val _username = MutableStateFlow(repository.getCurrentUserEmail() ?: "")
     val username: StateFlow<String> = _username.asStateFlow()
@@ -24,17 +25,20 @@ class AuthViewModel : ViewModel() {
             _authError.value = null
             onSuccess()
         } else {
-            _authError.value = "Login failed (Email & Pass min 6 char)"
+            _authError.value = "Login failed. Check your email or password."
         }
     }
 
     fun register(email: String, pass: String, onSuccess: () -> Unit) {
-        if (repository.register(email, pass)) {
-            _username.value = email
-            _authError.value = null
-            onSuccess()
+        if (email.contains("@") && pass.length >= 6) {
+            if (repository.register(email, pass)) {
+                _authError.value = null
+                onSuccess()
+            } else {
+                _authError.value = "Email already registered."
+            }
         } else {
-            _authError.value = "Registration failed (Invalid email or pass < 6)"
+            _authError.value = "Invalid email format or password too short (min 6)."
         }
     }
 
